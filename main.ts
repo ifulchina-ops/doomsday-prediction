@@ -1,4 +1,4 @@
-// The End Is Nigh: Funniest Doomsday Prediction — round 4.
+// The End Is Nigh: Funniest Doomsday Prediction — round 5.
 // One line: the day the world ends, plus a short funny reason.
 // Output gate: /output/entry.txt is UTF-8 text of 1..200 characters, one line.
 // Judge rubric, most important first:
@@ -12,14 +12,16 @@
 // "humanity opts out" ends abstractly. Round 3 finished #292/3,459
 // (score 565512) with the Leap Day cover-up: an inherent day-fit, but the
 // Leap/calendar theme is crowded in this field and the mechanism reads
-// clever more than funny. Round 4 therefore scores a fresh pool against
-// BOTH bars: the winner must beat the best-ranked round 2 line and the
-// counted round 3 line pairwise, on concrete final images, exact
-// day/reason fit, and themes absent from the earlier pools. Earth Hour
-// (the last Saturday of March; 25 March 2028 is a Saturday) supplies the
-// winning mechanism: humanity switches off every light for the planet,
-// and the sun, feeling left out, switches off too — one idea, a concrete
-// final image, no stock trope, and a causal chain that ends the world.
+// clever more than funny. Round 4 (Earth Hour: humanity switches off
+// every light for the planet, and the sun, feeling left out, switches
+// off too) beat both bars pairwise with scores [3,2,3,2,0.995] and is
+// the counted standing entry. The resubmit-all audit raises the bar
+// again: the round 5 winner must beat round 2, round 3 AND the counted
+// round 4 line pairwise. Halloween supplies the winning mechanism: the
+// veil thins (the day's own premise), the dead clock in for one shift,
+// and refuse to clock out — three concrete images to round 4's two, the
+// same inherent day/reason fit, a fresh labour twist on a stock
+// setting, and a causal chain (the dead stay) that ends the world.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -40,9 +42,24 @@ const ROUND2_BAR =
 const ROUND3_COUNTED =
   "February 29, 2028 - Leap Day ends the world when the calendar, caught inventing a day to dodge overtime, deletes the other 365 to cover its tracks.";
 
+const ROUND4_COUNTED =
+  "March 25, 2028 - Earth Hour ends the world when humanity switches off every light for the planet, and the sun, feeling left out, switches off too.";
+
 const CANDIDATES: Candidate[] = [
   {
-    line: "March 25, 2028 - Earth Hour ends the world when humanity switches off every light for the planet, and the sun, feeling left out, switches off too.",
+    line: "October 31, 2027 - Halloween ends the world when the veil thins, the dead clock in for one shift, and refuse to clock out.",
+    theme: ["halloween", "veil", "dead"],
+    images: ["veil thins", "clock in", "refuse to clock out"],
+    causal: true,
+  },
+  {
+    line: "November 5, 2027 - Guy Fawkes Night ends the world when humanity, remembering the plot a little too fondly, finally finishes it.",
+    theme: ["guy fawkes", "plot"],
+    images: ["remembering the plot", "finally finishes it"],
+    causal: true,
+  },
+  {
+    line: ROUND4_COUNTED,
     theme: ["earth hour", "light", "planet"],
     images: ["switches off every light", "switches off too"],
     causal: true,
@@ -148,6 +165,7 @@ const PRIOR_LINES = [
   "November 26, 2027 - Black Friday ends the world when a doorbuster deal on 'one planet, slightly used' sparks a stampede that knocks Earth off its axis.",
   ROUND2_BAR,
   ROUND3_COUNTED,
+  ROUND4_COUNTED,
 ];
 
 function duplicateRisk(line: string): string | null {
@@ -181,8 +199,9 @@ function assertEarthHourSaturday(line: string): void {
 function main(): void {
   const bar2 = CANDIDATES.find((c) => c.line === ROUND2_BAR);
   const bar3 = CANDIDATES.find((c) => c.line === ROUND3_COUNTED);
-  if (!bar2 || !bar3) throw new Error("bar lines missing from the pool");
-  const fresh = CANDIDATES.filter((c) => c !== bar2 && c !== bar3);
+  const bar4 = CANDIDATES.find((c) => c.line === ROUND4_COUNTED);
+  if (!bar2 || !bar3 || !bar4) throw new Error("bar lines missing from the pool");
+  const fresh = CANDIDATES.filter((c) => c !== bar2 && c !== bar3 && c !== bar4);
   const winner = tournament(fresh);
   const line = winner.line.trim();
   if (line.length < 1 || line.length > 200 || line.includes("\n")) {
@@ -191,15 +210,19 @@ function main(): void {
   const dup = duplicateRisk(line);
   if (dup) throw new Error(`duplicate check failed: ${dup}`);
   assertEarthHourSaturday(line);
-  // Proven-better gate: the round 4 line must beat BOTH the best-ranked
-  // round 2 entry and the counted round 3 entry pairwise. Beating only
-  // the weaker round 3 line proves nothing; a loss to either bar means
-  // hold, because Force_Last would replace the counted entry.
+  // Proven-better gate: the round 5 line must beat the best-ranked
+  // round 2 entry, the counted round 3 entry AND the counted round 4
+  // entry pairwise. Beating only a weaker earlier line proves nothing;
+  // a loss to any bar means hold, because Force_Last would replace the
+  // counted entry.
   if (!beats(winner, bar2)) {
     throw new Error("GATE HELD: winner does not beat the round 2 entry pairwise");
   }
   if (!beats(winner, bar3)) {
     throw new Error("GATE HELD: winner does not beat the counted round 3 entry pairwise");
+  }
+  if (!beats(winner, bar4)) {
+    throw new Error("GATE HELD: winner does not beat the counted round 4 entry pairwise");
   }
   const runnerUp = tournament(fresh.filter((c) => c !== winner));
   const out = process.env.OUTPUT ?? "/output/entry.txt";
@@ -210,6 +233,7 @@ function main(): void {
   console.log(`winner scores: ${JSON.stringify(criterionScores(winner))}`);
   console.log(`round2 scores: ${JSON.stringify(criterionScores(bar2))}`);
   console.log(`round3 scores: ${JSON.stringify(criterionScores(bar3))}`);
+  console.log(`round4 scores: ${JSON.stringify(criterionScores(bar4))}`);
   console.log(`runner-up: ${runnerUp.line}`);
   console.log(`runner-up scores: ${JSON.stringify(criterionScores(runnerUp))}`);
 }
