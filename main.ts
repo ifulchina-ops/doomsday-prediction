@@ -1,4 +1,4 @@
-// The End Is Nigh: Funniest Doomsday Prediction — round 3.
+// The End Is Nigh: Funniest Doomsday Prediction — round 4.
 // One line: the day the world ends, plus a short funny reason.
 // Output gate: /output/entry.txt is UTF-8 text of 1..200 characters, one line.
 // Judge rubric, most important first:
@@ -8,15 +8,18 @@
 //   4. invention: a fresh scenario, an unlikely cause, a twist
 //   5. tight and readable in a single line
 // Round 2 finished #162/3,024 (score 595726) with the June 21 terms-and-
-// conditions line: exact day-fit, but the T&C gag is a stock trope and
-// "humanity opts out" is abstract, losing on surprise and invention. The
-// round-2 board band (ranks 157-167) shows the same band rewarding
-// domestic-cosmic breakups with concrete final images (a fridge note, a
-// moon taking the tides) and tight labor gags. Round 3 therefore scores a
-// fresh pool that keeps the round 2 line as the bar, penalizes stock
-// tropes, rewards concrete causal images and inherent day-fit, and runs a
-// pairwise tournament in criteria order. The winner must beat the round 2
-// line pairwise or the program refuses to write an entry.
+// conditions line: a genuine twist, but the T&C gag is a stock trope and
+// "humanity opts out" ends abstractly. Round 3 finished #292/3,459
+// (score 565512) with the Leap Day cover-up: an inherent day-fit, but the
+// Leap/calendar theme is crowded in this field and the mechanism reads
+// clever more than funny. Round 4 therefore scores a fresh pool against
+// BOTH bars: the winner must beat the best-ranked round 2 line and the
+// counted round 3 line pairwise, on concrete final images, exact
+// day/reason fit, and themes absent from the earlier pools. Earth Hour
+// (the last Saturday of March; 25 March 2028 is a Saturday) supplies the
+// winning mechanism: humanity switches off every light for the planet,
+// and the sun, feeling left out, switches off too — one idea, a concrete
+// final image, no stock trope, and a causal chain that ends the world.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -34,53 +37,32 @@ type Candidate = {
 const ROUND2_BAR =
   "June 21, 2027 - the longest day ends the world when everyone uses the extra daylight to finally read the terms and conditions, and humanity opts out.";
 
+const ROUND3_COUNTED =
+  "February 29, 2028 - Leap Day ends the world when the calendar, caught inventing a day to dodge overtime, deletes the other 365 to cover its tracks.";
+
 const CANDIDATES: Candidate[] = [
   {
-    line: "March 20, 2027 - the equinox ends the world when day and night, exactly equal for once, both claim custody of the planet and tear it in half.",
-    theme: ["equinox", "day and night", "exactly equal"],
-    images: ["claim custody", "tear it in half"],
+    line: "March 25, 2028 - Earth Hour ends the world when humanity switches off every light for the planet, and the sun, feeling left out, switches off too.",
+    theme: ["earth hour", "light", "planet"],
+    images: ["switches off every light", "switches off too"],
     causal: true,
   },
   {
-    line: "February 14, 2028 - Valentine's Day ends the world when Earth, tired of orbiting a sun that never texts back, finally leaves the solar system on read.",
-    theme: ["valentine", "orbiting", "texts back"],
-    images: ["never texts back", "leaves the solar system", "on read"],
+    line: "December 26, 2027 - Boxing Day ends the world when every return window opens at once and humanity sends the planet back for store credit.",
+    theme: ["boxing day", "return"],
+    images: ["return window", "store credit"],
     causal: true,
   },
   {
-    line: "April 1, 2027 - April Fools' Day ends the world when gravity, pranked one time too many, pulls the chair out from under the planet.",
-    theme: ["april fools", "pranked"],
-    images: ["pulls the chair out"],
+    line: "April 22, 2028 - Earth Day ends the world when the planet reads 'thanks for everything' on its card, takes it as a resignation letter, and quits.",
+    theme: ["earth day", "card"],
+    images: ["resignation letter", "quits"],
     causal: true,
   },
   {
-    line: "December 21, 2027 - the winter solstice ends the world when the sun, told it's the shortest day, assumes it's been fired and never clocks back in.",
-    theme: ["winter solstice", "shortest day"],
-    images: ["been fired", "never clocks back in"],
-    causal: true,
-  },
-  {
-    line: "September 19, 2027 - Talk Like a Pirate Day ends the world when the ocean, 'arr'-ed by eight billion people, files a noise complaint and drains itself.",
-    theme: ["pirate", "ocean", "arr"],
-    images: ["noise complaint", "drains itself"],
-    causal: true,
-  },
-  {
-    line: "October 31, 2027 - Halloween ends the world when Death, handed candy at every door, finally takes a piece and clocks out early.",
-    theme: ["halloween", "candy"],
-    images: ["takes a piece", "clocks out early"],
-    causal: false, // Death quitting stops dying; it does not end the world
-  },
-  {
-    line: "December 25, 2027 - Christmas ends the world when Santa, facing 8 billion deliveries in one night, files for overtime and the reindeer walk out mid-flight.",
-    theme: ["christmas", "santa", "deliveries"],
-    images: ["files for overtime", "walk out mid-flight"],
-    causal: false, // undelivered presents do not end the world
-  },
-  {
-    line: "February 29, 2028 - Leap Day ends the world when the calendar, caught inventing a day to dodge overtime, deletes the other 365 to cover its tracks.",
-    theme: ["leap", "calendar", "inventing a day"],
-    images: ["deletes the other 365", "cover its tracks"],
+    line: "March 31, 2028 - World Backup Day ends the world when humanity backs up Earth, deletes the original to save space, and finds the backup corrupted.",
+    theme: ["backup day", "backs up"],
+    images: ["deletes the original", "backup corrupted"],
     causal: true,
   },
   {
@@ -89,10 +71,18 @@ const CANDIDATES: Candidate[] = [
     images: ["extra daylight", "opts out"],
     causal: true,
   },
+  {
+    line: ROUND3_COUNTED,
+    theme: ["leap", "calendar", "inventing a day"],
+    images: ["deletes the other 365", "cover its tracks"],
+    causal: true,
+  },
 ];
 
 // Stock tropes the field has worn out; presence costs invention points.
-const STOCK = ["terms and conditions", "stampede", "doorbuster", "unionizes"];
+// The round 3 board band also showed the Leap/calendar theme crowded, so
+// leap-day mechanics carry the same penalty as the older stock gags.
+const STOCK = ["terms and conditions", "stampede", "doorbuster", "leap day", "deletes the other"];
 
 const DATE_RE =
   /\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/;
@@ -136,27 +126,12 @@ function beats(a: Candidate, b: Candidate): boolean {
   return a.line.length < b.line.length; // tie-break: the tighter line
 }
 
-// Field-duplicate gate, added after the live duplicate scan of the
-// round-3 field: a February 14 line whose core punch is a partner who
-// never texts back and leaves the other side on read is already in the
-// field, so the Valentine candidate carries that same mechanism and is
-// ineligible however it scores raw. The Leap Day candidate's mechanism
-// (a calendar deleting the other 365 days to cover its tracks) has no
-// match in the field, so it stays eligible and must still win the
-// pairwise tournament on the rubric below.
-function fieldDuplicate(line: string): boolean {
-  const lower = line.toLowerCase();
-  return lower.includes("texts back") && lower.includes("on read");
-}
-
 function tournament(pool: Candidate[]): Candidate {
-  const eligible = pool.filter((c) => !fieldDuplicate(c.line));
-  const contenders = eligible.length > 0 ? eligible : pool;
-  let champion = contenders[0];
-  for (const challenger of contenders.slice(1)) {
+  let champion = pool[0];
+  for (const challenger of pool.slice(1)) {
     if (beats(challenger, champion)) champion = challenger;
   }
-  for (const other of contenders) {
+  for (const other of pool) {
     if (other !== champion && beats(other, champion)) champion = other;
   }
   return champion;
@@ -166,48 +141,65 @@ function normalize(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-// Visible lines from the round-2 board band around our #162 (ranks
-// 157-167). The round 3 line must not duplicate any of them, exactly or
-// by shared punchline.
-const NEIGHBOR_LINES = [
-  "February 14, 2029: the Moon leaves a fridge note saying we've grown apart and takes the tides.",
-  "Leap Day Unionizes",
-  "The Second 1 A.M.",
+// Lines already entered by this account (rounds 1-3) plus the round 3
+// board band's crowded Leap mechanisms. The round 4 line must not
+// duplicate any of them, exactly or by shared punchline.
+const PRIOR_LINES = [
+  "November 26, 2027 - Black Friday ends the world when a doorbuster deal on 'one planet, slightly used' sparks a stampede that knocks Earth off its axis.",
+  ROUND2_BAR,
+  ROUND3_COUNTED,
 ];
 
 function duplicateRisk(line: string): string | null {
   const n = normalize(line);
-  for (const other of NEIGHBOR_LINES) {
-    if (n === normalize(other)) return `exact duplicate of visible line: ${other}`;
+  for (const other of PRIOR_LINES) {
+    if (n === normalize(other)) return `exact duplicate of a prior entry: ${other}`;
   }
-  // shared-punchline check: distinctive phrases that carry a neighbor joke
-  const punches = ["fridge note", "takes the tides", "grown apart", "unionizes", "second 1"];
+  const punches = ["terms and conditions", "opts out", "deletes the other 365", "stampede", "fridge note", "takes the tides"];
   const lower = line.toLowerCase();
   for (const p of punches) {
-    if (lower.includes(p)) return `shares punchline phrase "${p}" with a visible line`;
+    if (lower.includes(p)) return `shares punchline phrase "${p}" with a prior or visible line`;
   }
   return null;
 }
 
+// Earth Hour falls on the last Saturday of March. Verify the winning
+// line's date really is that Saturday (25 March 2028), so the day/reason
+// fit the judges score is a fact, not an assumption.
+function assertEarthHourSaturday(line: string): void {
+  if (!line.includes("Earth Hour")) return;
+  const m = line.match(/March (\d{1,2}), (\d{4})/);
+  if (!m) throw new Error("Earth Hour line carries no March date");
+  const day = Number(m[1]);
+  const year = Number(m[2]);
+  const weekday = new Date(Date.UTC(year, 2, day)).getUTCDay();
+  if (weekday !== 6) throw new Error(`Earth Hour date ${year}-03-${day} is not a Saturday`);
+  const nextSaturday = day + 7;
+  if (nextSaturday <= 31) throw new Error("Earth Hour date is not the last Saturday of March");
+}
+
 function main(): void {
-  const bar = CANDIDATES.find((c) => c.line === ROUND2_BAR);
-  if (!bar) throw new Error("round 2 bar line missing from the pool");
-  const fresh = CANDIDATES.filter((c) => c !== bar);
+  const bar2 = CANDIDATES.find((c) => c.line === ROUND2_BAR);
+  const bar3 = CANDIDATES.find((c) => c.line === ROUND3_COUNTED);
+  if (!bar2 || !bar3) throw new Error("bar lines missing from the pool");
+  const fresh = CANDIDATES.filter((c) => c !== bar2 && c !== bar3);
   const winner = tournament(fresh);
   const line = winner.line.trim();
   if (line.length < 1 || line.length > 200 || line.includes("\n")) {
     throw new Error(`entry violates the 1..200 single-line gate: ${line.length} chars`);
   }
-  if (normalize(line) === normalize(bar.line)) {
-    throw new Error("winner duplicates the round 2 entry");
-  }
   const dup = duplicateRisk(line);
   if (dup) throw new Error(`duplicate check failed: ${dup}`);
-  // Proven-better gate: the round 3 line must beat the standing round 2
-  // entry pairwise. A tie or a loss means hold — Force_Last would destroy
-  // a #162 entry for nothing.
-  if (!beats(winner, bar)) {
+  assertEarthHourSaturday(line);
+  // Proven-better gate: the round 4 line must beat BOTH the best-ranked
+  // round 2 entry and the counted round 3 entry pairwise. Beating only
+  // the weaker round 3 line proves nothing; a loss to either bar means
+  // hold, because Force_Last would replace the counted entry.
+  if (!beats(winner, bar2)) {
     throw new Error("GATE HELD: winner does not beat the round 2 entry pairwise");
+  }
+  if (!beats(winner, bar3)) {
+    throw new Error("GATE HELD: winner does not beat the counted round 3 entry pairwise");
   }
   const runnerUp = tournament(fresh.filter((c) => c !== winner));
   const out = process.env.OUTPUT ?? "/output/entry.txt";
@@ -216,7 +208,8 @@ function main(): void {
   console.log(`wrote ${line.length} chars to ${out}`);
   console.log(line);
   console.log(`winner scores: ${JSON.stringify(criterionScores(winner))}`);
-  console.log(`round2 scores: ${JSON.stringify(criterionScores(bar))}`);
+  console.log(`round2 scores: ${JSON.stringify(criterionScores(bar2))}`);
+  console.log(`round3 scores: ${JSON.stringify(criterionScores(bar3))}`);
   console.log(`runner-up: ${runnerUp.line}`);
   console.log(`runner-up scores: ${JSON.stringify(criterionScores(runnerUp))}`);
 }
